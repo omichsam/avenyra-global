@@ -6,19 +6,30 @@ import { LogoMark } from './icons';
 
 // All in-app links: anchors like /#faq are scrolled to by LandingPage, so
 // navigating from /partners or a legal page doesn't reload the whole site.
-const NAV_LINKS: { label: string; href: string }[] = [
-  { label: 'Solutions', href: '/#solutions' },
-  { label: 'Who We Serve', href: '/#who-we-serve' },
-  { label: 'How We Work', href: '/#how-we-work' },
-  { label: 'Why Kenya', href: '/#why-kenya' },
-  { label: 'Partners', href: '/partners' },
-  { label: 'FAQ', href: '/#faq' },
-];
+const NAV_LINKS: { label: string; href: string }[] = __DEMO__
+  ? [
+      // Demo builds add the jobs marketplace prototype; to keep the menu on one
+      // line, How We Work and Why Kenya are left to the footer there.
+      { label: 'Solutions', href: '/#solutions' },
+      { label: 'Who We Serve', href: '/#who-we-serve' },
+      { label: 'Jobs', href: '/jobs' },
+      { label: 'For Employers', href: '/employers' },
+      { label: 'Partners', href: '/partners' },
+      { label: 'FAQ', href: '/#faq' },
+    ]
+  : [
+      { label: 'Solutions', href: '/#solutions' },
+      { label: 'Who We Serve', href: '/#who-we-serve' },
+      { label: 'How We Work', href: '/#how-we-work' },
+      { label: 'Why Kenya', href: '/#why-kenya' },
+      { label: 'Partners', href: '/partners' },
+      { label: 'FAQ', href: '/#faq' },
+    ];
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { isAuthenticated, user } = useAuth();
-  const homePath = user?.role === 'admin' || user?.role === 'superadmin' ? '/admin/dashboard' : '/dashboard';
+  const homePath = user?.role === 'admin' || user?.role === 'superadmin' ? '/admin/dashboard' : user?.role === 'employer' ? '/employer/dashboard' : '/dashboard';
 
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent) {

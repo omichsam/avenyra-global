@@ -85,6 +85,7 @@ export default function Footer() {
           {/* The prerendered year can lag the visitor's clock; let React fix it quietly. */}
           <p suppressHydrationWarning>© {new Date().getFullYear()} Avenyra Global. All rights reserved.</p>
           <div className={styles.footLegal}>
+            <Link to="/changelog" title={`Built ${__BUILD_DATE__}, commit ${__COMMIT__}`}>Version {__APP_VERSION__}</Link>
             {legalDocuments.map((doc) => (
               <Link key={doc.slug} to={`/legal/${doc.slug}`}>{doc.title}</Link>
             ))}

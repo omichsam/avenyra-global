@@ -1,0 +1,75 @@
+/* Admin dashboard. Panels, badges, tables and buttons come from
+   admin-common.module.css; this file adds the dashboard-specific pieces.
+   Chart marks follow the dataviz spec: bars <= 24px with a 4px rounded value
+   end, 2px lines, a 2px surface gap between stacked segments, hairline grid. */
+
+.dashboard { display: grid; gap: 20px; }
+.dashboard > * { margin: 0; }
+
+.quickActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.quickActions a { text-decoration: none; }
+
+/* ---------- Needs attention ---------- */
+.attention { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.attentionCard {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #FDF4EC;
+  border: 1px solid #F0C9A8;
+}
+.attentionClear { background: white; border-color: var(--line); }
+.attentionTop { display: flex; align-items: flex-start; gap: 12px; }
+.attentionCount {
+  min-width: 38px; height: 38px; padding: 0 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; background: white; border: 1px solid #F0C9A8;
+  color: var(--ink); font-weight: 700; font-size: 17px;
+}
+.attentionClear .attentionCount { border-color: var(--line); color: var(--ink-soft); }
+.attentionTitle { font-weight: 700; color: var(--ink); font-size: 14.5px; }
+.attentionDetail { margin-top: 2px; color: var(--ink-soft); font-size: 13px; }
+.attentionList { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.attentionList a { color: #7149CC; font-weight: 600; text-decoration: none; }
+.attentionList a:hover { text-decoration: underline; }
+.attentionMore { color: var(--ink-soft); }
+
+/* ---------- Filters (one row, above everything they scope) ---------- */
+.filterRow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.rangeBtn {
+  padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: white;
+  color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+.rangeBtn:hover { background: #F4F1F8; }
+.rangeBtnActive, .rangeBtnActive:hover { background: var(--indigo); border-color: var(--indigo); color: white; }
+.filterNote { margin-left: 6px; color: var(--ink-soft); font-size: 13px; }
+
+/* ---------- Cards ---------- */
+.cardLink { color: #7149CC; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.cardLink:hover { text-decoration: underline; }
+.twoCol { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.twoCol .card { margin: 0; }
+.empty { margin: 8px 0 0; color: var(--ink-soft); font-size: 14px; }
+
+/* ---------- Recent activity ---------- */
+.activity { display: grid; margin: 0; padding: 0; list-style: none; }
+.activity li {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 13.5px;
+}
+.activity li:last-child { border-bottom: 0; }
+.activityName { color: var(--ink); font-weight: 600; text-decoration: none; }
+.activityName:hover { color: #7149CC; }
+.activityMeta { color: var(--ink-soft); }
+.activityTime { color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .attention, .twoCol { grid-template-columns: 1fr; }
+  .activity li { grid-template-columns: 90px 1fr; }
+  .activityMeta, .activityTime { grid-column: 2; }
+}
+@media (max-width: 480px) {
+  .filterNote { flex-basis: 100%; margin-left: 0; }
+}

@@ -1,6 +1,7 @@
 // src/lib/types.ts
 
-export type UserRole = "applicant" | "admin" | "superadmin";
+// "employer" (job advertiser) exists in the jobs prototype only (demo mode).
+export type UserRole = "applicant" | "admin" | "superadmin" | "employer";
 
 export interface User {
   id: string;

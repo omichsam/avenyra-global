@@ -11,6 +11,9 @@ import {
 } from '../lib/api';
 import type { Application, Question, Answer, Upload } from '../lib/types';
 import { usePageMeta } from '../lib/usePageMeta';
+import ApplicantHome from './portal/ApplicantHome';
+import NotificationBell from '../components/NotificationBell';
+import { greeting } from './portal/portalFormat';
 
 function firstName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] ?? fullName;
@@ -86,6 +89,8 @@ export default function DashboardPage() {
         <nav className={styles.topBar} aria-label="Account">
           <Link to="/" className={styles.topBrand}>Avenyra Global</Link>
           <div className={styles.topLinks}>
+            {__DEMO__ && <Link to="/jobs">Browse jobs</Link>}
+            {__DEMO__ && <NotificationBell />}
             <Link to="/account">Account</Link>
             <button type="button" onClick={logout}>Log out</button>
           </div>
@@ -93,7 +98,7 @@ export default function DashboardPage() {
         <section className={styles.hero}>
           <div className={styles.heroText}>
             <p className={styles.eyebrow}>Your application</p>
-            <h1>Welcome back, {firstName(user.full_name)}</h1>
+            <h1>{greeting()}, {firstName(user.full_name)}</h1>
             {isSubmitted ? (
               <p className={styles.heroSubtitle}>
                 Your application for <strong>{application?.category_name}</strong> was submitted on{' '}
@@ -131,6 +136,9 @@ export default function DashboardPage() {
             </div>
           </div>
         </section>
+
+        {/* Personalised home: next steps, interviews, offers, onboarding, jobs (prototype, demo builds only). */}
+        {__DEMO__ && <ApplicantHome />}
 
         <div className={styles.grid}>
           <Link to="/apply?step=0" className={[styles.card, categoryDone ? styles.cardDone : ''].join(' ')}>
@@ -201,6 +209,7 @@ export default function DashboardPage() {
             </Link>
           )}
         </div>
+
       </div>
     </div>
   );

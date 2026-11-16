@@ -4,6 +4,8 @@ The public marketing site for Avenyra Global plus the applicant and admin portal
 
 React 19 + TypeScript + Vite, deployed on Vercel. The API is a separate FastAPI service ([avenyar-global-server on Render](https://avenyar-global-server.onrender.com/docs)) and is **not** in this repository.
 
+**Version:** see [CHANGELOG.md](CHANGELOG.md) for every release and [docs/VERSIONING.md](docs/VERSIONING.md) for how versions are chosen and released (`npm run release patch|minor|major`).
+
 **How the portals and backend work, step by step:** see [docs/PROCESSES.md](docs/PROCESSES.md) (sign-in, applicant application, admin review, superadmin tools, CV uploads, API endpoints and a go-live checklist).
 
 ## Getting started

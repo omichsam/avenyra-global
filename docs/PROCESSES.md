@@ -2,6 +2,8 @@
 
 How the website, the three portals and the backend work together, step by step. For setup, commands and project layout, see the [README](../README.md).
 
+For the proposed expanded role model (29 roles covering recruitment, HR outsourcing, EOR, payroll and billing), see [ROLES.md](ROLES.md).
+
 The backend is a separate FastAPI service on Render (`https://avenyar-global-server.onrender.com`, API reference at `/docs`) and is not in this repository. Everything below about the backend is described from how this website calls it; confirm details against the backend code before changing it.
 
 ## Contents

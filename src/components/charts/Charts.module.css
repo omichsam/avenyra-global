@@ -1,0 +1,82 @@
+/* Shared chart kit (see Charts.tsx). */
+
+/* ---------- Stat tiles ---------- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.tile { padding: 18px; border-radius: 14px; background: white; border: 1px solid var(--line); min-width: 0; }
+.tileLabel { color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+.tileValue { margin: 8px 0 6px; color: var(--ink); font-size: 28px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.tileHint { color: var(--ink-soft); font-size: 12.5px; }
+.tileDelta { color: var(--ink-soft); font-size: 12.5px; font-weight: 600; }
+.deltaGood { color: #267345; }
+.deltaBad { color: #B42318; }
+.tileDeltaText { color: var(--ink-soft); font-weight: 400; }
+
+/* ---------- Cards ---------- */
+.card { margin: 0; min-width: 0; }
+.card h2 { margin-bottom: 2px; }
+.cardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 14px; }
+.cardSub { margin: 0; color: var(--ink-soft); font-size: 13px; }
+
+/* ---------- Legend ---------- */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; color: var(--ink); font-size: 13px; }
+.legend li { display: inline-flex; align-items: center; gap: 7px; }
+.keySwatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.keyLine { display: inline-block; width: 14px; height: 2px; border-radius: 2px; vertical-align: middle; }
+
+/* ---------- Horizontal bars ---------- */
+.bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.bars li { display: grid; grid-template-columns: minmax(110px, 36%) 1fr; align-items: center; gap: 12px; font-size: 13.5px; }
+.barLabel { color: var(--ink); overflow-wrap: anywhere; }
+.barLabel a { color: var(--ink); text-decoration: none; }
+.barLabel a:hover { color: #7149CC; text-decoration: underline; }
+.barTrack { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.barFill { height: 14px; min-width: 3px; border-radius: 0 4px 4px 0; transition: width .5s ease; }
+.barValue { flex-shrink: 0; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.barNote { color: var(--ink-soft); font-weight: 400; }
+.stack { display: flex; gap: 2px; height: 14px; min-width: 4px; transition: width .5s ease; }
+.segment { height: 100%; min-width: 3px; }
+.segment:last-child { border-radius: 0 4px 4px 0; }
+.bars li:hover .barFill, .bars li:hover .stack { filter: brightness(1.08); }
+
+/* ---------- Column chart ---------- */
+.chartWrap { position: relative; }
+.chartSvg { display: block; max-width: 100%; overflow: visible; touch-action: pan-y; }
+.chartSvg:focus-visible { outline: 2px solid #7149CC; outline-offset: 4px; border-radius: 4px; }
+.grid { stroke: #ECE8F1; stroke-width: 1; }
+.axisText { fill: var(--ink-soft); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.bandHover { fill: #F4F1F8; }
+.tooltip {
+  position: absolute; pointer-events: none; min-width: 168px; padding: 10px 12px; border-radius: 10px;
+  background: white; border: 1px solid var(--line); box-shadow: 0 12px 28px -12px rgba(39, 30, 96, .35);
+  font-size: 12.5px; color: var(--ink-soft);
+}
+.tooltipTitle { margin-bottom: 6px; color: var(--ink); font-weight: 600; }
+.tooltipRow { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.tooltipRow strong { color: var(--ink); font-size: 13.5px; }
+.tableToggle { margin-top: 10px; padding: 0; border: 0; background: none; color: #7149CC; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tableToggle:hover { text-decoration: underline; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- Stepper ---------- */
+.stepper { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin: 0; padding: 0; list-style: none; }
+.stepper li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 4px; text-align: center; }
+.stepper li:not(:last-child)::after { content: ""; position: absolute; top: 15px; left: calc(50% + 18px); right: calc(-50% + 18px); height: 2px; background: var(--line); }
+.stepDone:not(:last-child)::after { background: #7149CC !important; }
+.stepDot { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line); background: white; color: var(--ink-soft); font-size: 13px; font-weight: 700; }
+.stepDone .stepDot { background: #7149CC; border-color: #7149CC; color: white; }
+.stepCurrent .stepDot { border-color: #DF6E28; color: var(--ink); box-shadow: 0 0 0 4px rgba(223, 110, 40, .15); }
+.stepLabel { color: var(--ink); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+.stepTodo .stepLabel { color: var(--ink-soft); font-weight: 500; }
+.stepMeta { color: var(--ink-soft); font-size: 11.5px; }
+
+@media (max-width: 760px) {
+  .stepper { grid-auto-flow: row; gap: 10px; }
+  .stepper li { flex-direction: row; text-align: left; gap: 10px; }
+  .stepper li:not(:last-child)::after { display: none; }
+  .bars li { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (max-width: 480px) {
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { padding: 14px; }
+  .tileValue { font-size: 22px; }
+}
