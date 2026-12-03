@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import styles from './LandingPage.module.css';
 import { ArrowRightIcon, CheckIcon, CoinsIcon, PinIcon, TeamIcon } from './icons';
 
-const ORANGE = '#DF6E28';
-const PERIWINKLE = '#7149CC';
+const ORANGE = '#C2611F';
+const PERIWINKLE = '#5B4B9F';
 
 type Highlight = { title: string; detail: string; icon: ReactNode; tone: string };
 

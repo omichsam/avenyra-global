@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import { ApiError, getCurrentUser, SESSION_EXPIRED_EVENT } from "../lib/api";
 import type { User } from "../lib/types";
+import { endDemo } from "../lib/demoFlag";
 
 interface AuthContextType {
   isAuthenticated: boolean;
@@ -37,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    endDemo();
     setUser(null);
   }, []);
 

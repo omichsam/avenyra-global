@@ -17,6 +17,7 @@ import type {
   User,
   UserRole,
 } from "./types";
+import { isDemoSession, isPublicMarketplacePath } from "./demoFlag";
 
 // Set VITE_API_URL in a .env file to override. In dev, requests go through the
 // Vite proxy at /api (see vite.config.ts) because the backend's CORS allow-list
@@ -36,7 +37,21 @@ class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+// Exported for lib/jobsApi.ts.
+export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  // Demo mode (see lib/demo.ts): answer from sample data, never the server.
+  // __DEMO__ is a build-time constant, so builds without the demo drop this
+  // branch and never include the sample data.
+  if (__DEMO__ && (isDemoSession() || isPublicMarketplacePath(path))) {
+    const demo = await import("./demo");
+    try {
+      return await demo.demoRequest<T>(path, options, !isDemoSession());
+    } catch (err) {
+      if (err instanceof demo.DemoError) throw new ApiError(err.message, err.status);
+      throw err;
+    }
+  }
+
   const token = localStorage.getItem("token");
 
   let res: Response;
@@ -91,7 +106,7 @@ export function formatErrorDetail(detail: unknown): string {
     .join(". ");
 }
 
-function jsonBody(data: unknown, method: string = "POST"): RequestInit {
+export function jsonBody(data: unknown, method: string = "POST"): RequestInit {
   return {
     method,
     headers: { "Content-Type": "application/json" },
@@ -252,6 +267,11 @@ export async function uploadFile(file: File): Promise<Upload> {
   const invalid = validateUpload(file);
   if (invalid) throw new ApiError(invalid, 0);
   const contentType = uploadContentType(file)!;
+
+  // Demo mode: skip storage and just record the file in the sample data.
+  if (__DEMO__ && isDemoSession()) {
+    return request<Upload>("/uploads/confirm", jsonBody({ filename: file.name, content_type: contentType, size_bytes: file.size }));
+  }
 
   const { upload_url, storage_key } = await request<{ upload_url: string; storage_key: string }>(
     "/uploads/presign",

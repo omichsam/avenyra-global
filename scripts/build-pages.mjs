@@ -16,7 +16,9 @@ import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
-const env = { ...process.env, BASE_PATH: process.env.BASE_PATH || '/avenyra-global/' }
+// VITE_ENABLE_DEMO turns on the portal demo (/demo) with sample data, so the
+// dashboards can be explored on GitHub Pages without the backend.
+const env = { ...process.env, BASE_PATH: process.env.BASE_PATH || '/avenyra-global/', VITE_ENABLE_DEMO: process.env.VITE_ENABLE_DEMO || 'true' }
 
 execSync('npm run build', { cwd: root, env, stdio: 'inherit' })
 

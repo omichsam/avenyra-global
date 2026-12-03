@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import styles from './LandingPage.module.css';
 import Reveal from './Reveal';
 import HeroShowcase from './HeroShowcase';
 import Header from './Header';
 import Footer from './Footer';
+import MobileCollapse from './MobileCollapse';
 import { ArrowRightIcon, CoinsIcon, CompassIcon, EnvelopeIcon, PhoneIcon, PinIcon, TeamIcon } from './icons';
 import SolutionsTabs from './SolutionsTabs';
 import { publicListFAQ, publicListLeadership } from '../lib/api';
@@ -91,12 +92,49 @@ export default function LandingPage() {
       .catch(() => {});
   }, []);
 
+  // The enquiry form lives in a popup (native <dialog>: focus stays inside,
+  // Escape closes it, and it sits above the sticky header).
+  const enquiryRef = useRef<HTMLDialogElement>(null);
+  const navigate = useNavigate();
+  const openEnquiry = () => {
+    const dialog = enquiryRef.current;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+    // On a first load straight onto /#contact, hydration can take focus back
+    // afterwards, so make sure it ends up inside the popup.
+    requestAnimationFrame(() => {
+      if (!dialog.contains(document.activeElement)) dialog.querySelector<HTMLElement>('input, button')?.focus();
+    });
+  };
+  const closeEnquiry = () => enquiryRef.current?.close();
+  // Closing after arriving via /#contact: drop the hash so a refresh doesn't reopen it.
+  const onEnquiryClosed = () => {
+    if (window.location.hash === '#contact') navigate({ hash: '' }, { replace: true, preventScrollReset: true });
+  };
+
   // React Router doesn't scroll to #anchors itself, whether arriving from
   // another route or clicking a header link on this page. Keyed on the
-  // location so clicking the same link twice still scrolls.
+  // location so clicking the same link twice still scrolls. #contact (from
+  // the header menu, footer or another page) opens the enquiry popup instead.
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    if (hash === '#contact') openEnquiry();
+    else if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash, locationKey]);
+
+  // In-page "#contact" buttons (hero, cards, Solutions) open the popup too,
+  // rather than jumping down the page. Without JavaScript they still scroll
+  // to the contact section.
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const link = (event.target as Element | null)?.closest?.('a[href="#contact"]');
+      if (!link) return;
+      event.preventDefault();
+      openEnquiry();
+    }
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -146,11 +184,14 @@ export default function LandingPage() {
               organizations.
             </p>
             <div className={styles.heroCtas}>
+              {/* Shorter labels on narrow screens keep both buttons on one line. */}
               <a href="#contact" className={`${styles.btn} ${styles.btnPrimary}`}>
-                Discuss Your Workforce Needs
+                <span className={styles.labelLong}>Discuss Your Workforce Needs</span>
+                <span className={styles.labelShort}>Discuss Your Needs</span>
               </a>
               <a href="#solutions" className={`${styles.btn} ${styles.btnGhost}`}>
-                Explore Our Solutions <ArrowRightIcon />
+                <span className={styles.labelLong}>Explore Our Solutions</span>
+                <span className={styles.labelShort}>Our Solutions</span> <ArrowRightIcon />
               </a>
             </div>
             <p className={styles.heroNote}>Based in Nairobi <span aria-hidden="true">·</span> Support tailored to your workforce needs</p>
@@ -173,7 +214,7 @@ export default function LandingPage() {
       </div>
 
       {/* ================= 2b. GROUNDED IN NAIROBI (real photo section) ================= */}
-      <section className={styles.section} style={{ paddingTop: 88 }}>
+      <section className={`${styles.section} ${styles.workforceSection}`}>
         <div className={`${styles.wrap} ${styles.workforceSplit}`}>
           <Reveal className={styles.workforceMedia}>
             <div className={styles.workforcePhoto}>
@@ -202,17 +243,19 @@ export default function LandingPage() {
               self-serve. Every engagement is coordinated by people who understand the local statutory and
               labor landscape.
             </p>
-            <ul className={styles.workforceList}>
-              {DELIVERY_POINTS.map((point) => (
-                <li key={point.title}>
-                  <span className={styles.workforceListIcon}>{point.icon}</span>
-                  <span>
-                    <b>{point.title}</b>
-                    <span>{point.text}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <MobileCollapse label="How we deliver" className={styles.workforceCollapse}>
+              <ul className={styles.workforceList}>
+                {DELIVERY_POINTS.map((point) => (
+                  <li key={point.title}>
+                    <span className={styles.workforceListIcon}>{point.icon}</span>
+                    <span>
+                      <b>{point.title}</b>
+                      <span>{point.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </MobileCollapse>
             <a href="#contact" className={styles.workforceLink}>
               Talk to our Nairobi team <ArrowRightIcon />
             </a>
@@ -407,98 +450,129 @@ export default function LandingPage() {
             </Reveal>
           </div>
 
-          <div className={styles.contactFormCard}>
-
-          {enquiryStatus === 'sent' && (
-            <div className={styles.formNotice} role="status">
-              <strong>Thank you. Your enquiry has been sent.</strong>
-              <span>The Avenyra team will reply to the work email you provided.</span>
-            </div>
-          )}
-          {enquiryStatus === 'draft' && (
-            <div className={styles.formNotice} role="status">
-              <strong>Almost done. Please send the email draft.</strong>
-              <span>
-                Your email app should have opened with your details filled in. If nothing opened, email us
-                directly and include the details below.
-              </span>
-              <a href={enquiryMailto}>Open the email draft again</a>
-              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-            </div>
-          )}
-          {enquiryStatus === 'error' && (
-            <div className={`${styles.formNotice} ${styles.formNoticeError}`} role="alert">
-              <strong>Your enquiry couldn't be sent.</strong>
-              <span>Please try again in a moment, or send it by email instead. Your details will be filled in.</span>
-              <a href={enquiryMailto}>Send by email instead</a>
-            </div>
-          )}
-          <Reveal as="form" onSubmit={handleSubmit} style={{ display: 'grid', gap: 16 }}>
-              <div className={styles.formRow2}>
-                <Field label="Full name" name="fullName" required />
-                <Field label="Work email" name="workEmail" type="email" required />
-              </div>
-              <div className={styles.formRow2}>
-                <Field label="Company" name="company" required />
-                <Field label="Country" name="country" required />
-              </div>
-              <div className={styles.formRow2}>
-                <label style={{ display: 'grid', gap: 6, fontSize: 14, color: 'var(--inkSoft)' }}>
-                  Service required
-                  <select
-                    name="serviceRequired"
-                    defaultValue=""
-                    style={{
-                      fontFamily: 'var(--sans)', fontSize: 15, padding: '10px 12px',
-                      borderRadius: 8, border: '1px solid var(--line)', background: 'var(--white)',
-                    }}
-                  >
-                    <option value="">Select a service</option>
-                    {servicePillars.map((pillar) => (
-                      <option key={pillar.title} value={pillar.title}>{pillar.title}</option>
-                    ))}
-                    <option value="Not sure yet">Not sure yet</option>
-                  </select>
-                </label>
-                <Field label="Team size or requirement" name="requirement" />
-              </div>
-              <Field label="Intended start date" name="startDate" type="date" />
-              <label style={{ display: 'grid', gap: 6, fontSize: 14, color: 'var(--inkSoft)' }}>
-                Message
-                <textarea
-                  name="message"
-                  rows={4}
-                  style={{
-                    fontFamily: 'var(--sans)', fontSize: 15, padding: '10px 12px',
-                    borderRadius: 8, border: '1px solid var(--line)', resize: 'vertical',
-                  }}
-                />
-              </label>
-              <label className={styles.consentField}>
-                <input type="checkbox" required style={{ marginTop: 3 }} />
-                <span>
-                  I agree to Avenyra Global using these details to respond to my enquiry, as described in the{' '}
-                  <Link to="/legal/privacy-policy" target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>Privacy Policy</Link>.
-                </span>
-              </label>
-              <button
-                type="submit"
-                className={`${styles.btn} ${styles.btnPrimary}`}
-                style={{ justifySelf: 'start' }}
-                disabled={enquiryStatus === 'sending'}
-              >
-                {CONTACT_ENDPOINT ? (enquiryStatus === 'sending' ? 'Sending…' : 'Send enquiry') : 'Prepare email enquiry'}
-              </button>
-          </Reveal>
-
-          {!CONTACT_ENDPOINT && (
-            <p className={styles.formFootnote}>
-              This form prepares an email on your device; it does not send your details until you choose to send it.
-            </p>
-          )}
+          <div className={`${styles.contactFormCard} ${styles.enquiryCta}`}>
+            <span className={styles.enquiryCtaIcon} aria-hidden="true"><EnvelopeIcon /></span>
+            <h3>Start your enquiry</h3>
+            <p>A short form, about two minutes. We&rsquo;ll reply to your work email with next steps.</p>
+            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={openEnquiry}>
+              Start your enquiry <ArrowRightIcon />
+            </button>
           </div>
         </div>
       </section>
+
+      {/* ================= ENQUIRY POPUP ================= */}
+      {/* Clicking the dimmed area outside the card closes it. */}
+      <dialog
+        ref={enquiryRef}
+        className={styles.enquiryDialog}
+        aria-labelledby="enquiry-title"
+        onClose={onEnquiryClosed}
+        onClick={(event) => { if (event.target === event.currentTarget) closeEnquiry(); }}
+      >
+        <div className={styles.enquiryDialogInner}>
+          <div className={styles.enquiryDialogHead}>
+            <div>
+              <div className={styles.eyebrow}>Book a Consultation</div>
+              <h2 id="enquiry-title">Tell us about your workforce needs.</h2>
+            </div>
+            <button type="button" className={styles.drawerClose} onClick={closeEnquiry} aria-label="Close enquiry form">
+              <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+          <div className={styles.enquiryDialogBody}>
+              {enquiryStatus === 'sent' && (
+                <div className={styles.formNotice} role="status">
+                  <strong>Thank you. Your enquiry has been sent.</strong>
+                  <span>The Avenyra team will reply to the work email you provided.</span>
+                </div>
+              )}
+              {enquiryStatus === 'draft' && (
+                <div className={styles.formNotice} role="status">
+                  <strong>Almost done. Please send the email draft.</strong>
+                  <span>
+                    Your email app should have opened with your details filled in. If nothing opened, email us
+                    directly and include the details below.
+                  </span>
+                  <a href={enquiryMailto}>Open the email draft again</a>
+                  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                </div>
+              )}
+              {enquiryStatus === 'error' && (
+                <div className={`${styles.formNotice} ${styles.formNoticeError}`} role="alert">
+                  <strong>Your enquiry couldn't be sent.</strong>
+                  <span>Please try again in a moment, or send it by email instead. Your details will be filled in.</span>
+                  <a href={enquiryMailto}>Send by email instead</a>
+                </div>
+              )}
+              <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 16 }}>
+                  <div className={styles.formRow2}>
+                    <Field label="Full name" name="fullName" required />
+                    <Field label="Work email" name="workEmail" type="email" required />
+                  </div>
+                  <div className={styles.formRow2}>
+                    <Field label="Company" name="company" required />
+                    <Field label="Country" name="country" required />
+                  </div>
+                  <div className={styles.formRow2}>
+                    <label style={{ display: 'grid', gap: 6, fontSize: 14, color: 'var(--inkSoft)' }}>
+                      Service required
+                      <select
+                        name="serviceRequired"
+                        defaultValue=""
+                        style={{
+                          fontFamily: 'var(--sans)', fontSize: 15, padding: '10px 12px',
+                          borderRadius: 8, border: '1px solid var(--line)', background: 'var(--white)',
+                        }}
+                      >
+                        <option value="">Select a service</option>
+                        {servicePillars.map((pillar) => (
+                          <option key={pillar.title} value={pillar.title}>{pillar.title}</option>
+                        ))}
+                        <option value="Not sure yet">Not sure yet</option>
+                      </select>
+                    </label>
+                    <Field label="Team size or requirement" name="requirement" />
+                  </div>
+                  <Field label="Intended start date" name="startDate" type="date" />
+                  <label style={{ display: 'grid', gap: 6, fontSize: 14, color: 'var(--inkSoft)' }}>
+                    Message
+                    <textarea
+                      name="message"
+                      rows={4}
+                      style={{
+                        fontFamily: 'var(--sans)', fontSize: 15, padding: '10px 12px',
+                        borderRadius: 8, border: '1px solid var(--line)', resize: 'vertical',
+                      }}
+                    />
+                  </label>
+                  <label className={styles.consentField}>
+                    <input type="checkbox" required style={{ marginTop: 3 }} />
+                    <span>
+                      I agree to Avenyra Global using these details to respond to my enquiry, as described in the{' '}
+                      <Link to="/legal/privacy-policy" target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>Privacy Policy</Link>.
+                    </span>
+                  </label>
+                  <button
+                    type="submit"
+                    className={`${styles.btn} ${styles.btnPrimary}`}
+                    style={{ justifySelf: 'start' }}
+                    disabled={enquiryStatus === 'sending'}
+                  >
+                    {CONTACT_ENDPOINT ? (enquiryStatus === 'sending' ? 'Sending…' : 'Send enquiry') : 'Prepare email enquiry'}
+                  </button>
+              </form>
+
+              {!CONTACT_ENDPOINT && (
+                <p className={styles.formFootnote}>
+                  This form prepares an email on your device; it does not send your details until you choose to send it.
+                </p>
+              )}
+          </div>
+        </div>
+      </dialog>
 
       {/* ================= FOOTER ================= */}
       <Footer />

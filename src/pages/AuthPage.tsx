@@ -78,6 +78,9 @@ export default function AuthPage() {
             {mode === 'login' ? 'Create an account' : 'Log in'}
           </button>
         </p>
+        {__DEMO__ && (
+          <p className="form-switch">Just looking? <Link to="/demo">Explore the portal demo</Link></p>
+        )}
         <Link to="/">Back to home</Link>
       </section>
     </main>

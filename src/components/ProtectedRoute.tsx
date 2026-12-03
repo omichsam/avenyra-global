@@ -20,6 +20,9 @@ export function PublicOnlyRoute({ children }: { children?: ReactNode }) {
 }
 
 function homeForRole(role?: UserRole) {
-  if (role === 'admin' || role === 'superadmin') return '/admin/dashboard'
+  // Superadmins land on the business overview where it exists (demo builds).
+  if (role === 'superadmin') return __DEMO__ ? '/superadmin/overview' : '/admin/dashboard'
+  if (role === 'admin') return '/admin/dashboard'
+  if (role === 'employer') return '/employer/dashboard'
   return '/dashboard'
 }
