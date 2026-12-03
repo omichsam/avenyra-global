@@ -3,6 +3,7 @@ import styles from './LandingPage.module.css';
 import { LogoMark, ArrowRightIcon, PinIcon, PhoneIcon, EnvelopeIcon } from './icons';
 import { legalDocuments } from './legal';
 import { servicePillars, CONTACT } from './content';
+import MobileCollapse from './MobileCollapse';
 
 
 const ArrowUpIcon = () => (
@@ -44,25 +45,30 @@ export default function Footer() {
             <p className={styles.footMotto}>New Avenues. Shared Growth.</p>
           </div>
 
+          {/* On phones these two link lists fold under their headings. */}
           <nav className={styles.footCol} aria-label="Solutions">
-            <h2>Solutions</h2>
-            <ul>
-              {servicePillars.map((pillar) => (
-                <li key={pillar.id}><Link to={`/#${pillar.id}`}>{pillar.title}</Link></li>
-              ))}
-            </ul>
+            <h2 className={styles.footColTitle}>Solutions</h2>
+            <MobileCollapse label="Solutions" tone="dark">
+              <ul>
+                {servicePillars.map((pillar) => (
+                  <li key={pillar.id}><Link to={`/#${pillar.id}`}>{pillar.title}</Link></li>
+                ))}
+              </ul>
+            </MobileCollapse>
           </nav>
 
           <nav className={styles.footCol} aria-label="Company">
-            <h2>Company</h2>
-            <ul>
-              <li><Link to="/#who-we-serve">Who We Serve</Link></li>
-              <li><Link to="/#how-we-work">How We Work</Link></li>
-              <li><Link to="/#why-kenya">Why Kenya</Link></li>
-              <li><Link to="/partners">Partners</Link></li>
-              <li><Link to="/#faq">FAQ</Link></li>
-              <li><Link to="/login">Log In</Link></li>
-            </ul>
+            <h2 className={styles.footColTitle}>Company</h2>
+            <MobileCollapse label="Company" tone="dark">
+              <ul>
+                <li><Link to="/#who-we-serve">Who We Serve</Link></li>
+                <li><Link to="/#how-we-work">How We Work</Link></li>
+                <li><Link to="/#why-kenya">Why Kenya</Link></li>
+                <li><Link to="/partners">Partners</Link></li>
+                <li><Link to="/#faq">FAQ</Link></li>
+                <li><Link to="/login">Log In</Link></li>
+              </ul>
+            </MobileCollapse>
           </nav>
 
           <div className={styles.footCol}>

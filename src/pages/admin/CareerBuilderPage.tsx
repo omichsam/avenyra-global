@@ -114,7 +114,7 @@ export default function CareerBuilderPage() {
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
               maxLength={255}
-              style={{ flex: 1, border: '1px solid var(--line)', borderRadius: 9, padding: '10px 13px', fontSize: 14 }}
+              style={{ flex: 1, minWidth: 0, border: '1px solid var(--line)', borderRadius: 9, padding: '10px 13px', fontSize: 14 }}
             />
             <button type="submit" className={styles.primaryBtn} disabled={saving}>Add</button>
           </form>
@@ -144,7 +144,7 @@ export default function CareerBuilderPage() {
               aria-label="New screening question"
               value={newQuestionPrompt}
               onChange={(e) => setNewQuestionPrompt(e.target.value)}
-              style={{ flex: 1, border: '1px solid var(--line)', borderRadius: 9, padding: '10px 13px', fontSize: 14 }}
+              style={{ flex: 1, minWidth: 0, border: '1px solid var(--line)', borderRadius: 9, padding: '10px 13px', fontSize: 14 }}
             />
             <button type="submit" className={styles.primaryBtn} disabled={saving}>Add</button>
           </form>

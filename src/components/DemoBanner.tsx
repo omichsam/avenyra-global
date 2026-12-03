@@ -26,7 +26,7 @@ export default function DemoBanner() {
 
   return (
     <div className="demo-banner" role="region" aria-label="Demo mode">
-      <span className="demo-banner-label">Demo · sample data</span>
+      <span className="demo-banner-label">Demo<span className="demo-banner-extra"> · sample data</span></span>
       <label className="demo-banner-switch">
         <span className="demo-visually-hidden">Viewing as</span>
         <select value={user.role} onChange={(event) => switchTo(event.target.value as UserRole)}>

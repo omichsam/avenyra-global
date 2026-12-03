@@ -94,7 +94,7 @@ a { color: #5b4b9f; }
 .workflow-card { padding: 28px; border: 1px solid #e3deea; border-radius: 14px; background: white; }
 .workflow-card h2 { margin: 0 0 20px; color: #271e60; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-weight: 700; letter-spacing: -.01em; }
 .workflow-card p { color: #625c70; }
-.workflow-actions { display: flex; align-items: center; gap: 10px; margin-top: 24px; }
+.workflow-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
 .workflow-actions button { min-width: 130px; }
 .workflow-actions .button-secondary, .button-secondary {
   min-height: 40px;
@@ -134,15 +134,68 @@ a { color: #5b4b9f; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Tablet and below: brand and actions share the top row (wrapping if they
+   don't fit), and the section links become one swipeable row underneath
+   instead of wrapping into a column of short lines. */
+@media (max-width: 1100px) {
+  .admin-header { flex-wrap: wrap; justify-content: space-between; gap: 12px 20px; padding: 14px 20px 0; }
+  .admin-header nav {
+    order: 3; flex: 0 0 auto; width: calc(100% + 40px); flex-wrap: nowrap; gap: 2px;
+    margin: 0 -20px; padding: 0 10px; overflow-x: auto; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 24px), transparent);
+  }
+  .admin-header nav::-webkit-scrollbar { display: none; }
+  .admin-header nav a { flex: none; padding: 10px 10px 11px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .admin-header nav a.active { border-bottom-color: var(--path-gold-deep); }
+  .admin-header-actions { flex-wrap: wrap; gap: 8px 16px; }
+  .admin-header-actions > * { white-space: nowrap; }
+}
+
 @media (max-width: 640px) {
   .form-card { padding: 26px 20px; }
   .workflow-card { padding: 20px; }
   .workflow-heading { flex-direction: column; }
-  .admin-header { align-items: flex-start; flex-wrap: wrap; gap: 14px; padding: 16px; }
-  .admin-header nav { order: 3; flex-basis: 100%; gap: 12px; }
-  .admin-header nav a { padding: 6px 0; }
+  .workflow-actions .workflow-hint { flex-basis: 100%; }
+  .admin-header { padding: 12px 16px 0; }
+  .admin-header nav { width: calc(100% + 32px); margin: 0 -16px; padding: 0 6px; }
+  .admin-header-actions { gap: 8px 10px; }
+  .admin-header-actions a { font-size: 13.5px; }
+  .admin-header-actions > button { min-height: 34px; padding: 6px 10px; font-size: 13.5px; }
   .admin-content { width: min(100% - 28px, 1200px); margin: 20px auto; }
   .review-list div { grid-template-columns: 1fr; gap: 4px; }
+}
+
+/* ---------- Phone collapse (components/MobileCollapse.tsx) ---------- */
+.m-collapse-toggle { display: none; }
+.m-collapse--contents, .m-collapse--contents > .m-collapse-body { display: contents; }
+
+@media (max-width: 720px) {
+  .m-collapse--contents { display: block; grid-column: 1 / -1; }
+  .m-collapse--contents > .m-collapse-body { display: grid; gap: 10px; margin-top: 10px; }
+  .m-collapse-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+    min-height: 48px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px;
+    background: white; color: var(--indigo); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer;
+  }
+  .m-collapse-chevron { flex: none; transition: transform .2s ease; }
+  .m-collapse[data-open="true"] .m-collapse-chevron { transform: rotate(180deg); }
+  .m-collapse:not([data-open="true"]):not(.m-collapse--peek) > .m-collapse-body { display: none; }
+  .m-collapse--section[data-open="true"] > .m-collapse-body { margin-top: 12px; }
+
+  /* Peek: the first 3 list items stay; the button sits under the list. */
+  .m-collapse--peek:not([data-open="true"]) > .m-collapse-body :is(ol, ul) > li:nth-child(n + 4) { display: none; }
+  .m-collapse--peek > .m-collapse-toggle { justify-content: center; min-height: 44px; margin-top: 10px; border-style: dashed; font-size: 14px; }
+
+  /* Dark backgrounds (footer). */
+  .m-collapse--dark > .m-collapse-toggle {
+    padding: 14px 0; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); border-radius: 0;
+    background: none; color: white; font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .m-collapse--dark[data-open="true"] > .m-collapse-body { margin-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-collapse-chevron { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -174,8 +227,10 @@ a { color: #5b4b9f; }
 .demo-exit { margin-top: 18px; min-height: 42px; padding: 10px 18px; border: 0; border-radius: 10px; background: var(--path-gold); color: white; font-weight: 600; cursor: pointer; }
 
 .demo-banner {
-  position: fixed; left: 50%; bottom: 18px; z-index: 1000; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  /* left/right 0 + fit-content (not left: 50% + translate) so the bar can use
+     the full screen width on phones instead of being squeezed into half of it. */
+  position: fixed; left: 0; right: 0; bottom: 18px; z-index: 1000; margin: 0 auto; width: fit-content;
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; justify-content: center;
   max-width: calc(100% - 24px); padding: 8px 8px 8px 16px; border-radius: 999px;
   background: var(--indigo); color: white; box-shadow: 0 18px 40px -16px rgba(29, 22, 80, .6);
   font-size: 13.5px;
@@ -186,6 +241,12 @@ body:has(.demo-banner) { padding-bottom: 84px; }
 .demo-banner select { padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; background: rgba(255, 255, 255, .1); color: white; font: inherit; }
 .demo-banner select option { color: var(--ink); }
 .demo-banner button { padding: 7px 14px; border: 0; border-radius: 999px; background: var(--path-gold); color: white; font: inherit; font-weight: 600; cursor: pointer; }
+.demo-banner > * { white-space: nowrap; }
+@media (max-width: 480px) {
+  .demo-banner { bottom: 10px; gap: 8px; padding: 6px 6px 6px 14px; font-size: 13px; }
+  .demo-banner-extra { display: none; }
+  body:has(.demo-banner) { padding-bottom: 68px; }
+}
 .demo-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 

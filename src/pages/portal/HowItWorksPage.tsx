@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import styles from './portal.module.css'
 import common from '../admin/admin-common.module.css'
 import PublicShell from './PublicShell'
+import MobileCollapse from '../../components/MobileCollapse'
 import { useAuth } from '../../context/AuthContext'
 import { DEMO_TOKEN, isDemoSession, startDemo } from '../../lib/demo'
 import { usePageMeta } from '../../lib/usePageMeta'
@@ -136,12 +137,14 @@ export default function HowItWorksPage() {
       </div>
 
       <h2 style={{ margin: '36px 0 12px' }}>Handoffs between users</h2>
-      <ol className={styles.flow}>
-        {HANDOFFS.map((h) => {
-          const [action, result] = h.split(' → ')
-          return <li key={h}><div><strong>{action}</strong><span>{result}</span></div><span /></li>
-        })}
-      </ol>
+      <MobileCollapse variant="peek" label="Show all handoffs" total={HANDOFFS.length}>
+        <ol className={styles.flow}>
+          {HANDOFFS.map((h) => {
+            const [action, result] = h.split(' → ')
+            return <li key={h}><div><strong>{action}</strong><span>{result}</span></div><span /></li>
+          })}
+        </ol>
+      </MobileCollapse>
 
       <h2 style={{ margin: '36px 0 12px' }}>Each user’s process</h2>
       <div className={styles.roleTabs} role="tablist">

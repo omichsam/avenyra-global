@@ -2,14 +2,16 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import styles from '../pages/admin/admin-common.module.css'
 import NotificationBell from './NotificationBell'
+import useActiveNavInView from './useActiveNavInView'
 
 export default function AdminLayout() {
   const { user, logout } = useAuth()
+  const navRef = useActiveNavInView<HTMLElement>()
   return (
     <div className="admin-layout">
       <header className="admin-header">
         <strong>Avenyra <span>Admin</span></strong>
-        <nav aria-label="Admin navigation">
+        <nav aria-label="Admin navigation" ref={navRef}>
           {__DEMO__ && user?.role === 'superadmin' && <NavLink to="/superadmin/overview">Overview</NavLink>}
           <NavLink to="/admin/dashboard">Dashboard</NavLink>
           <NavLink to="/admin/applicants">Applicants</NavLink>

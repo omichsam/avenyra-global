@@ -40,9 +40,16 @@
 
 .topLinks {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 18px;
+  gap: 8px 18px;
   font-size: 14px;
+}
+
+.topBrand,
+.topLinks > * {
+  white-space: nowrap;
 }
 
 .topLinks a,
@@ -239,6 +246,8 @@
 
 @media (max-width: 640px) {
   .page { padding: 32px 16px 64px; }
+  .topBar { align-items: flex-start; margin-bottom: 28px; }
+  .topLinks { gap: 8px 14px; font-size: 13.5px; }
   .hero {
     flex-direction: column-reverse;
     align-items: flex-start;

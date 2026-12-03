@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import styles from './portal.module.css'
 import PublicShell from './PublicShell'
+import MobileCollapse from '../../components/MobileCollapse'
 import { FeaturedBadge } from './Badges'
 import { ago, initials, salary } from './portalFormat'
 import { listJobs } from '../../lib/jobsApi'
@@ -26,6 +27,8 @@ export default function JobBoardPage() {
     q: params.get('q') ?? '', sector: params.get('sector') ?? '', location: params.get('location') ?? '', type: params.get('type') ?? '',
   }), [params])
 
+  const activeFilters = [filters.sector, filters.location, filters.type].filter(Boolean).length
+
   useEffect(() => { listCategories().then(setSectors).catch(() => {}) }, [])
   useEffect(() => {
     listJobs(filters).then(setJobs).catch((e) => setError(e instanceof ApiError ? e.message : 'Could not load jobs.'))
@@ -48,15 +51,18 @@ export default function JobBoardPage() {
 
       <div className={styles.filters} role="search">
         <input type="search" placeholder="Search job title or company" value={filters.q} onChange={(e) => set('q', e.target.value)} aria-label="Search jobs" />
-        <select value={filters.sector} onChange={(e) => set('sector', e.target.value)} aria-label="Sector">
-          <option value="">All sectors</option>
-          {sectors.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
-        <input placeholder="Location" value={filters.location} onChange={(e) => set('location', e.target.value)} aria-label="Location" />
-        <select value={filters.type} onChange={(e) => set('type', e.target.value)} aria-label="Work type">
-          <option value="">Any work type</option>
-          {WORK_TYPES.map((t) => <option key={t}>{t}</option>)}
-        </select>
+        {/* On phones the three filters fold under one button; search stays visible. */}
+        <MobileCollapse variant="contents" label={activeFilters ? `Filters · ${activeFilters} applied` : 'Filter by sector, location or type'}>
+          <select value={filters.sector} onChange={(e) => set('sector', e.target.value)} aria-label="Sector">
+            <option value="">All sectors</option>
+            {sectors.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <input placeholder="Location" value={filters.location} onChange={(e) => set('location', e.target.value)} aria-label="Location" />
+          <select value={filters.type} onChange={(e) => set('type', e.target.value)} aria-label="Work type">
+            <option value="">Any work type</option>
+            {WORK_TYPES.map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </MobileCollapse>
       </div>
 
       {error && <p className="form-error" role="alert">{error}</p>}
