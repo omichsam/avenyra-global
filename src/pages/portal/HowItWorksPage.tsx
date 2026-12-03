@@ -128,7 +128,7 @@ export default function HowItWorksPage() {
           {PHASES.map((p) => <div key={p} className={styles.laneHead}>{p}</div>)}
           {LANES.map((lane) => (
             <div key={lane.role} style={{ display: 'contents' }}>
-              <div className={styles.laneHead} style={{ background: '#F0EBFB', color: '#271E60' }}>{lane.role}</div>
+              <div className={styles.laneHead} style={{ background: '#F2F0F7', color: '#271E60' }}>{lane.role}</div>
               {lane.cells.map((c, i) => <div key={i} className={`${styles.laneStep} ${c ? '' : styles.laneEmpty}`}>{c ?? ''}</div>)}
             </div>
           ))}

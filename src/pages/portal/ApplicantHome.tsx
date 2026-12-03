@@ -17,7 +17,7 @@ function StrengthRing({ value }: { value: number }) {
   return (
     <svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label={`Profile ${value}% complete`}>
       <circle cx="28" cy="28" r={r} fill="none" stroke="#ECE8F1" strokeWidth="6" />
-      <circle cx="28" cy="28" r={r} fill="none" stroke="#7149CC" strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (value / 100) * c} transform="rotate(-90 28 28)" />
+      <circle cx="28" cy="28" r={r} fill="none" stroke="#5B4B9F" strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (value / 100) * c} transform="rotate(-90 28 28)" />
       <text x="28" y="29" textAnchor="middle" dominantBaseline="middle" fontSize="12" fontWeight="700" fill="#1C1830">{value}%</text>
     </svg>
   )

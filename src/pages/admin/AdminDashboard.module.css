@@ -29,7 +29,7 @@
 .attentionTitle { font-weight: 700; color: var(--ink); font-size: 14.5px; }
 .attentionDetail { margin-top: 2px; color: var(--ink-soft); font-size: 13px; }
 .attentionList { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 13px; }
-.attentionList a { color: #7149CC; font-weight: 600; text-decoration: none; }
+.attentionList a { color: #5B4B9F; font-weight: 600; text-decoration: none; }
 .attentionList a:hover { text-decoration: underline; }
 .attentionMore { color: var(--ink-soft); }
 
@@ -46,7 +46,7 @@
 .filterNote { margin-left: 6px; color: var(--ink-soft); font-size: 13px; }
 
 /* ---------- Cards ---------- */
-.cardLink { color: #7149CC; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.cardLink { color: #5B4B9F; font-size: 13.5px; font-weight: 600; text-decoration: none; }
 .cardLink:hover { text-decoration: underline; }
 .twoCol { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .twoCol .card { margin: 0; }
@@ -60,7 +60,7 @@
 }
 .activity li:last-child { border-bottom: 0; }
 .activityName { color: var(--ink); font-weight: 600; text-decoration: none; }
-.activityName:hover { color: #7149CC; }
+.activityName:hover { color: #5B4B9F; }
 .activityMeta { color: var(--ink-soft); }
 .activityTime { color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 

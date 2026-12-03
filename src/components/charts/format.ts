@@ -2,7 +2,7 @@
 
 // Validated together (colour-blind separation, normal vision, contrast on
 // white): all checks pass. Fixed order: purple first, orange second.
-export const SERIES = ['#7149CC', '#DF6E28'] as const;
+export const SERIES = ['#5B4B9F', '#C2611F'] as const;
 
 export const fmt = (n: number) => n.toLocaleString();
 export const kes = (n: number) => `KES ${Math.round(n).toLocaleString()}`;
